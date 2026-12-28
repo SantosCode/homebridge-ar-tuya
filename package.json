@@ -1,1 +1,1 @@
-{"description":"Ar-condicionado Gree via infravermelho Tuya como HeaterCooler HomeKit (modo, temperatura, ventilador)","engines":{"homebridge":">=1.6.0","node":">=18"},"keywords":["homebridge-plugin"],"main":"index.js","name":"homebridge-ar-tuya","version":"1.0.0"}
+{"description":"Ar-condicionado Gree via infravermelho Tuya como HeaterCooler HomeKit (modo, temperatura, ventilador)","engines":{"homebridge":">=1.6.0","node":">=18"},"keywords":["homebridge-plugin"],"main":"index.js","name":"homebridge-ar-tuya","version":"1.0.1"}

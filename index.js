@@ -79,6 +79,7 @@ class ArAccessory {
     // Estado é o que a Tuya acredita (IR não confirma fisicamente).
     this.state = { on: false, mode: MODE.COOL, temp: 22, wind: '1', currentTemp: 22 };
     this._timer = null;
+    this._lastCommandAt = 0;
 
     const C = Characteristic;
     this.service = new Service.HeaterCooler(this.name);
@@ -128,8 +129,11 @@ class ArAccessory {
   }
 
   _queue() {
+    this._lastCommandAt = Date.now();
     clearTimeout(this._timer);
-    this._timer = setTimeout(() => this._send().catch((e) => this.log.error(`Ar: ${e.message}`)), 400);
+    // 1,5s: o Casa manda liga/modo/temperatura/ventilador em sequência;
+    // espera a rajada inteira p/ enviar uma cena só com os valores finais.
+    this._timer = setTimeout(() => this._send().catch((e) => this.log.error(`Ar: ${e.message}`)), 1500);
   }
 
   async _send() {
@@ -154,6 +158,9 @@ class ArAccessory {
   }
 
   async _poll() {
+    // Não sobrescreve ajuste recente do usuário com o estado que a Tuya
+    // acredita (IR não confirma; o status pode estar velho).
+    if (Date.now() - this._lastCommandAt < 120000) return;
     try {
       const r = await this.client.request('GET',
         `/v2.0/infrareds/${this.gatewayId}/remotes/${this.remoteId}/ac/status`);
